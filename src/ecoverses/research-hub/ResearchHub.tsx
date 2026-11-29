@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useSyncExternalStore } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import {
@@ -20,11 +20,18 @@ import {
 import { ABSTRACTS, type Abstract } from '../../content/abstracts';
 import { RESEARCH_NOTES, type ResearchNote } from '../../content/researchNotes';
 import { PAPERS, paperUrl } from '../../content/papers';
+import DoiShelf, { DOI_RECORD_COUNT } from './DoiShelf';
 
 const FILTERS = ['All', 'SACNAS', 'ABRCMS', 'Papers'];
 const GITHUB_NOTES_URL = 'https://github.com/phinnphace/dataacorns/tree/main/content/notes';
 const GITHUB_NEW_NOTE_URL = 'https://github.com/phinnphace/dataacorns/new/main/content/notes';
 const opensPapersShelf = () => window.location.hash.slice(2).split('/')[1] === 'papers';
+const DOI_SHELF_HASH = '#/research-hub/dois';
+const opensDoiShelf = () => window.location.hash === DOI_SHELF_HASH;
+const subscribeToHash = (listener: () => void) => {
+  window.addEventListener('hashchange', listener);
+  return () => window.removeEventListener('hashchange', listener);
+};
 
 type HubSection = 'all' | 'notes' | 'abstracts';
 
@@ -265,6 +272,7 @@ const ResearchHub: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [activeFilter, setActiveFilter] = useState(opensPapersShelf() ? 'Papers' : 'All');
   const [activeSection, setActiveSection] = useState<HubSection>(opensPapersShelf() ? 'abstracts' : 'all');
+  const showDoiShelf = useSyncExternalStore(subscribeToHash, opensDoiShelf);
 
   const abstractPosts = useMemo(() => {
     const normalizedSearch = searchTerm.trim().toLowerCase();
@@ -299,11 +307,11 @@ const ResearchHub: React.FC = () => {
     ? []
     : PAPERS.filter(paper => paper.title.toLowerCase().includes(searchTerm.trim().toLowerCase()));
 
-  if (selectedNote) {
+  if (selectedNote && !showDoiShelf) {
     return <NoteArticle note={selectedNote} onBack={() => setSelectedNote(null)} />;
   }
 
-  if (selectedPost) {
+  if (selectedPost && !showDoiShelf) {
     return <ResearchArticle post={selectedPost} onBack={() => setSelectedPost(null)} />;
   }
 
@@ -323,7 +331,7 @@ const ResearchHub: React.FC = () => {
       </header>
 
       <main className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
-        <nav aria-label="Research Hub sections" className="mb-8 flex border-b border-stone-300">
+        <nav aria-label="Research Hub sections" className="mb-8 flex flex-wrap border-b border-stone-300">
           {([
             ['all', 'All writing', RESEARCH_NOTES.length + ABSTRACTS.length + PAPERS.length],
             ['notes', 'Notes', RESEARCH_NOTES.length],
@@ -335,9 +343,10 @@ const ResearchHub: React.FC = () => {
               onClick={() => {
                 setActiveSection(section);
                 setActiveFilter('All');
+                if (showDoiShelf) window.location.hash = '/research-hub';
               }}
-              className={`border-b-2 px-4 py-3 font-mono text-[11px] font-bold uppercase tracking-wide transition-colors sm:px-5 ${
-                activeSection === section
+              className={`border-b-2 px-2.5 py-3 font-mono text-[11px] font-bold uppercase tracking-wide transition-colors sm:px-5 ${
+                !showDoiShelf && activeSection === section
                   ? 'border-amber-700 text-stone-950'
                   : 'border-transparent text-stone-500 hover:border-stone-400 hover:text-stone-800'
               }`}
@@ -345,9 +354,21 @@ const ResearchHub: React.FC = () => {
               {label} <span className="ml-1 text-stone-400">{count}</span>
             </button>
           ))}
+          <a
+            href={DOI_SHELF_HASH}
+            aria-current={showDoiShelf ? 'page' : undefined}
+            className={`border-b-2 px-2.5 py-3 font-mono text-[11px] font-bold uppercase tracking-wide transition-colors sm:px-5 ${
+              showDoiShelf
+                ? 'border-amber-700 text-stone-950'
+                : 'border-transparent text-stone-500 hover:border-stone-400 hover:text-stone-800'
+            }`}
+          >
+            DOIs <span className="ml-1 text-stone-400">{DOI_RECORD_COUNT}</span>
+          </a>
         </nav>
 
-        <div className="mb-9 flex flex-col gap-4 border-b border-stone-300 pb-6 sm:flex-row sm:items-center sm:justify-between">
+        {showDoiShelf && <DoiShelf />}
+        <div className={`mb-9 flex-col gap-4 border-b border-stone-300 pb-6 sm:flex-row sm:items-center sm:justify-between ${showDoiShelf ? 'hidden' : 'flex'}`}>
           {activeSection !== 'notes' ? (
             <div className="flex flex-wrap gap-2">
               {FILTERS.map((filter) => (
@@ -390,7 +411,7 @@ const ResearchHub: React.FC = () => {
           </label>
         </div>
 
-        <div className="grid gap-5">
+        <div className={showDoiShelf ? 'hidden' : 'grid gap-5'}>
           {notes.map((note, index) => (
             <article key={note.slug} className="group border border-stone-300 bg-[#fbfaf7] shadow-[0_4px_14px_rgba(57,45,29,0.06)] transition-all hover:-translate-y-0.5 hover:border-amber-700 hover:shadow-[0_8px_24px_rgba(57,45,29,0.1)]">
               <button
