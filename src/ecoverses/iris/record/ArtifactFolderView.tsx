@@ -12,12 +12,13 @@ import {
   MoreHorizontal,
   Undo2,
 } from 'lucide-react';
-import { artifactFileUrl, type ArtifactFile, type ArtifactFolder } from './recordManifest';
+import { artifactFileUrl, type ArtifactFile, type ArtifactFolder, type RecordDocument } from './recordManifest';
 import { folderFileId } from './useIrisStudySession';
 
 type ArtifactFolderViewProps = {
   folder: ArtifactFolder;
   onBack: () => void;
+  onOpenDocument: (document: RecordDocument) => void;
   checkedOutFileIds: string[];
   pinnedFileIds?: string[];
   onPullOut: (file: ArtifactFile) => void;
@@ -30,6 +31,7 @@ const iconForFile = (file: ArtifactFile) => {
   switch (file.kind) {
     case 'image':
       return <FileImage className={className} />;
+    case 'docx':
     case 'pdf':
     case 'text':
       return <FileText className={className} />;
@@ -45,6 +47,7 @@ const iconForFile = (file: ArtifactFile) => {
 const ArtifactFolderView: React.FC<ArtifactFolderViewProps> = ({
   folder,
   onBack,
+  onOpenDocument,
   checkedOutFileIds,
   pinnedFileIds = [],
   onPullOut,
@@ -96,17 +99,26 @@ const ArtifactFolderView: React.FC<ArtifactFolderViewProps> = ({
               key={file.fileName}
               className="grid grid-cols-[minmax(0,1fr)_72px_84px_40px] items-center px-4 py-3 text-sm hover:bg-[#e8f1fb] sm:grid-cols-[minmax(0,1fr)_110px_120px_64px]"
             >
-              <a
-                href={sourceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex min-w-0 items-center gap-3 rounded-sm focus:outline-none focus:ring-2 focus:ring-[#5577aa]"
-              >
-                {iconForFile(file)}
-                <span className="truncate" title={file.fileName}>
-                  {file.fileName}
-                </span>
-              </a>
+              {file.kind === 'docx' ? (
+                <button
+                  type="button"
+                  onClick={() => onOpenDocument(file)}
+                  className="flex min-w-0 items-center gap-3 rounded-sm text-left focus:outline-none focus:ring-2 focus:ring-[#5577aa]"
+                >
+                  {iconForFile(file)}
+                  <span className="truncate" title={file.fileName}>{file.title}</span>
+                </button>
+              ) : (
+                <a
+                  href={sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex min-w-0 items-center gap-3 rounded-sm focus:outline-none focus:ring-2 focus:ring-[#5577aa]"
+                >
+                  {iconForFile(file)}
+                  <span className="truncate" title={file.fileName}>{file.fileName}</span>
+                </a>
+              )}
               <span className="text-xs text-[#707070]">{file.size}</span>
               {isPinned ? (
                 <span className="font-mono text-[10px] font-bold uppercase tracking-wide text-[#556b2f]">

@@ -6,7 +6,9 @@ import DocxArtifactReader from './DocxArtifactReader';
 import StudyWorkspace from './StudyWorkspace';
 import {
   artifactFolders,
+  mirrorsDisagree,
   recordDocuments,
+  uciAgentResponse,
   type ArtifactFolder,
   type RecordDocument,
 } from './recordManifest';
@@ -15,6 +17,11 @@ import { AUTHOR_NOTE_ROUTE } from '../../../content/authorNote';
 
 type IrisRecordStageProps = {
   onBack: () => void;
+};
+
+const recordDocumentLinks: Partial<Record<string, { document: RecordDocument; label: string }>> = {
+  [mirrorsDisagree.id]: { document: uciAgentResponse, label: uciAgentResponse.title },
+  [uciAgentResponse.id]: { document: mirrorsDisagree, label: `D.2 ${mirrorsDisagree.title}` },
 };
 
 const IrisRecordStage: React.FC<IrisRecordStageProps> = ({ onBack }) => {
@@ -38,6 +45,8 @@ const IrisRecordStage: React.FC<IrisRecordStageProps> = ({ onBack }) => {
       <DocxArtifactReader
         document={activeDocument}
         documents={session.orderedDocuments}
+        relatedDocument={recordDocumentLinks[activeDocument.id]}
+        backLabel={activeFolder?.name}
         onBack={() => setActiveDocument(null)}
         onSelectDocument={openDocument}
       />
@@ -49,6 +58,7 @@ const IrisRecordStage: React.FC<IrisRecordStageProps> = ({ onBack }) => {
       <ArtifactFolderView
         folder={activeFolder}
         onBack={() => setActiveFolder(null)}
+        onOpenDocument={openDocument}
         checkedOutFileIds={session.state.checkedOutFileIds}
         pinnedFileIds={[folderFileId('supporting-documentation', 'fisher.flowchart.png')]}
         onPullOut={(file) => session.checkOutFile(activeFolder, file)}

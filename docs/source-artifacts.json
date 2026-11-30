@@ -77,7 +77,7 @@
   {
     "originalPath": "public/acorns=iris/D.2 The mirrors disagree (full values).docx",
     "path": "public/acorns=iris/D.2 The mirrors disagree (full values).docx",
-    "sha256": "5d5ca9c9b50497ee46b546cfbce02ba78cd6fafbed3491b9702f53e25c3a52c7"
+    "sha256": "84f9eb052d77cdca96bd0058823a4dec6d5dcc94d023bbfbdd3abb3b0f8f653b"
   },
   {
     "originalPath": "public/acorns=iris/D.3 The legacy record, verbatim (iris.names, served unchanged since 1989).docx",
@@ -193,6 +193,11 @@
     "originalPath": "public/acorns=iris/receipts/settingupmcp-codex.txt",
     "path": "public/acorns=iris/supporting-documentation/settingupmcp-codex.txt",
     "sha256": "d78a0e848c0f4e967df2ae3add021876436b4c0c9b89de596df45ec8211c7ae0"
+  },
+  {
+    "originalPath": "public/acorns=iris/supporting-documentation/uci-agent-response.docx",
+    "path": "public/acorns=iris/supporting-documentation/uci-agent-response.docx",
+    "sha256": "0dfab9f56a27ba13547dda6ee5658289c7aaf201232f91700b61254a45dbc346"
   },
   {
     "originalPath": "public/acs_zcta_hennepin.csv",

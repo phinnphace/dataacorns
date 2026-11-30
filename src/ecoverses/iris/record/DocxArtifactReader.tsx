@@ -11,6 +11,7 @@ import { artifactUrl, type RecordDocument } from './recordManifest';
 type DocxArtifactReaderProps = {
   document: RecordDocument;
   documents: RecordDocument[];
+  relatedDocument?: { document: RecordDocument; label: string };
   onBack: () => void;
   onSelectDocument: (document: RecordDocument) => void;
   backLabel?: string;
@@ -19,6 +20,7 @@ type DocxArtifactReaderProps = {
 const DocxArtifactReader: React.FC<DocxArtifactReaderProps> = ({
   document,
   documents,
+  relatedDocument,
   onBack,
   onSelectDocument,
   backLabel = 'Study session',
@@ -196,6 +198,20 @@ const DocxArtifactReader: React.FC<DocxArtifactReaderProps> = ({
       </div>
 
       <div className="mx-auto max-w-7xl px-2 py-5 sm:px-6 sm:py-8">
+        {relatedDocument && (
+          <nav aria-label="Related exhibit" className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1 px-2 text-sm">
+            <span className="font-mono text-[11px] font-bold uppercase tracking-wide text-[#665947]">
+              Related exhibit
+            </span>
+            <button
+              type="button"
+              onClick={() => onSelectDocument(relatedDocument.document)}
+              className="rounded-sm text-left font-semibold text-[#556b2f] underline underline-offset-4 hover:text-[#3e4f22] focus:outline-none focus:ring-2 focus:ring-[#6f7f46]"
+            >
+              {relatedDocument.label}
+            </button>
+          </nav>
+        )}
         <div className="mb-4 flex items-center justify-between gap-3 rounded-sm border border-[#cfc2aa] bg-[#f8f5ee] px-4 py-3 font-mono text-[11px] text-[#665947]">
           <span>Rendered from the original file. Viewer-only compatibility handling does not rewrite the downloadable DOCX.</span>
           <span className="hidden flex-shrink-0 sm:inline">{document.size}</span>

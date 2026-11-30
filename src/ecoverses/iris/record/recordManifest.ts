@@ -10,12 +10,14 @@ export type RecordDocument = {
   sourceUrl?: string;
 };
 
-export type ArtifactFile = {
+type DownloadableArtifact = {
   fileName: string;
   size: string;
   kind: 'text' | 'data' | 'image' | 'pdf' | 'numbers' | 'code';
   revision?: string;
 };
+
+export type ArtifactFile = DownloadableArtifact | (RecordDocument & { kind: 'docx' });
 
 export type ArtifactFolder = {
   id: 'data' | 'supporting-documentation';
@@ -29,6 +31,26 @@ export const artifactUrl = (relativePath: string) =>
 export const artifactFileUrl = (folderId: ArtifactFolder['id'], file: ArtifactFile) =>
   `${artifactUrl(`${folderId}/${file.fileName}`)}${file.revision ? `?v=${file.revision}` : ''}`;
 
+export const mirrorsDisagree: RecordDocument = {
+  id: 'mirrors-disagree',
+  title: 'The mirrors disagree (full values)',
+  fileName: 'D.2 The mirrors disagree (full values).docx',
+  preview: 'The November 30 amendment documents that the Python import matches iris.data, including the three cells flagged in the erratum.',
+  size: '4.2 MB',
+  revision: '84f9eb052d77cdca',
+};
+
+export const uciAgentResponse = {
+  id: 'uci-agent-response',
+  title: 'UCI issue #32 response',
+  fileName: 'uci-agent-response.docx',
+  preview: 'Nox Vale’s November 30, 2026 reply on the Python import.',
+  size: '250.4 KB',
+  kind: 'docx',
+  revision: '0dfab9f56a27ba13',
+  sourceUrl: artifactUrl('supporting-documentation/uci-agent-response.docx'),
+} satisfies RecordDocument & ArtifactFile;
+
 export const recordDocuments: RecordDocument[] = [
   {
     id: 'manufactured-triplet',
@@ -39,14 +61,7 @@ export const recordDocuments: RecordDocument[] = [
     size: '3.3 MB',
     revision: '82a3c08b51c48293',
   },
-  {
-    id: 'mirrors-disagree',
-    title: 'The mirrors disagree (full values)',
-    fileName: 'D.2 The mirrors disagree (full values).docx',
-    preview: 'The duplicate is IN the primary.',
-    size: '12.9 KB',
-    revision: '5d5ca9c9b50497ee',
-  },
+  mirrorsDisagree,
   {
     id: 'legacy-record',
     title: 'The legacy record, verbatim',
@@ -132,6 +147,7 @@ export const artifactFolders: ArtifactFolder[] = [
       { fileName: 'pdf-mcp-run copy.txt', size: '3.8 KB', kind: 'text' },
       { fileName: 'pdf-mcpmetadata copy.txt', size: '525 bytes', kind: 'text' },
       { fileName: 'settingupmcp-codex.txt', size: '1.3 KB', kind: 'text' },
+      uciAgentResponse,
     ],
   },
 ];

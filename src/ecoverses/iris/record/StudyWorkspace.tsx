@@ -454,15 +454,26 @@ const StudyWorkspace: React.FC<StudyWorkspaceProps> = ({
                       </div>
                     </div>
                     <div className="mt-4 flex items-center justify-between gap-3">
-                      <a
-                        href={artifactFileUrl(folder.id, file)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#315f8c] focus:outline-none focus:ring-2 focus:ring-[#5577aa]"
-                      >
-                        Open
-                        <ExternalLink className="h-3.5 w-3.5" />
-                      </a>
+                      {file.kind === 'docx' ? (
+                        <button
+                          type="button"
+                          onClick={() => onOpenDocument(file)}
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#315f8c] focus:outline-none focus:ring-2 focus:ring-[#5577aa]"
+                        >
+                          Open
+                          <BookOpen className="h-3.5 w-3.5" />
+                        </button>
+                      ) : (
+                        <a
+                          href={artifactFileUrl(folder.id, file)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#315f8c] focus:outline-none focus:ring-2 focus:ring-[#5577aa]"
+                        >
+                          Open
+                          <ExternalLink className="h-3.5 w-3.5" />
+                        </a>
+                      )}
                       <button
                         type="button"
                         onClick={() => returnFile(folder, file)}
