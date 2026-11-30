@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   ArrowLeft,
+  ArrowRight,
   ArrowUpRight,
   Download,
   File,
@@ -12,7 +13,8 @@ import {
   MoreHorizontal,
   Undo2,
 } from 'lucide-react';
-import { artifactFileUrl, type ArtifactFile, type ArtifactFolder, type RecordDocument } from './recordManifest';
+import UpdateSticker from './UpdateSticker';
+import { artifactFileUrl, uciAgentResponse, type ArtifactFile, type ArtifactFolder, type RecordDocument } from './recordManifest';
 import { folderFileId } from './useIrisStudySession';
 
 type ArtifactFolderViewProps = {
@@ -93,6 +95,7 @@ const ArtifactFolderView: React.FC<ArtifactFolderViewProps> = ({
           const fileId = folderFileId(folder.id, file.fileName);
           const isPinned = pinnedFileIds.includes(fileId);
           const isOnDesk = isPinned || checkedOutFileIds.includes(fileId);
+          const showUpdate = file.kind === 'docx' && file.id === uciAgentResponse.id;
 
           return (
             <li
@@ -103,10 +106,18 @@ const ArtifactFolderView: React.FC<ArtifactFolderViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onOpenDocument(file)}
-                  className="flex min-w-0 items-center gap-3 rounded-sm text-left focus:outline-none focus:ring-2 focus:ring-[#5577aa]"
+                  className="flex min-w-0 flex-col items-start gap-x-3 gap-y-1 rounded-sm text-left focus:outline-none focus:ring-2 focus:ring-[#5577aa] sm:flex-row sm:items-center"
                 >
-                  {iconForFile(file)}
-                  <span className="truncate" title={file.fileName}>{file.title}</span>
+                  {showUpdate && (
+                    <span className="inline-flex shrink-0 items-center gap-1">
+                      <UpdateSticker className="h-auto w-16 -rotate-6 sm:w-[76px]" />
+                      <ArrowRight aria-hidden="true" strokeWidth={3} className="h-4 w-4 rotate-90 text-[#282321] sm:rotate-0" />
+                    </span>
+                  )}
+                  <span className="flex min-w-0 items-center gap-2" title={file.fileName}>
+                    {iconForFile(file)}
+                    <span className="leading-tight">{file.title}</span>
+                  </span>
                 </button>
               ) : (
                 <a

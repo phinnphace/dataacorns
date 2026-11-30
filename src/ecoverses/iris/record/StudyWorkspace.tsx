@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import MontagePlayer from './MontagePlayer';
+import UpdateSticker from './UpdateSticker';
 import {
   ArrowDown,
   ArrowUp,
@@ -19,6 +20,7 @@ import {
 import {
   artifactUrl,
   artifactFileUrl,
+  mirrorsDisagree,
   type ArtifactFolder,
   type RecordDocument,
 } from './recordManifest';
@@ -52,6 +54,7 @@ type MovableItemProps = {
   onMove: (id: string, position: WorkspacePosition) => void;
   children: React.ReactNode;
   className?: string;
+  showUpdate?: boolean;
 };
 
 const clamp = (value: number, minimum: number, maximum: number) =>
@@ -66,6 +69,7 @@ const MovableItem: React.FC<MovableItemProps> = ({
   onMove,
   children,
   className = '',
+  showUpdate = false,
 }) => {
   const [draftPosition, setDraftPosition] = useState(position);
   const [dragging, setDragging] = useState(false);
@@ -131,11 +135,22 @@ const MovableItem: React.FC<MovableItemProps> = ({
 
   return (
     <article
-      className={`absolute overflow-hidden border bg-white shadow-[0_8px_22px_rgba(60,45,25,0.12)] ${
+      className={`absolute border bg-white shadow-[0_8px_22px_rgba(60,45,25,0.12)] ${showUpdate ? '' : 'overflow-hidden'} ${
         dragging ? 'z-30 border-[#6f7f46] shadow-[0_16px_38px_rgba(60,45,25,0.2)]' : 'z-10 border-[#d4c4a8]'
       } ${className}`}
       style={{ left: draftPosition.x, top: draftPosition.y, width }}
     >
+      {showUpdate && (
+        <div
+          className="pointer-events-none absolute z-10"
+          style={{
+            right: -clamp(DESK_WIDTH - draftPosition.x - width, 0, 26),
+            top: -Math.min(26, draftPosition.y + 9),
+          }}
+        >
+          <UpdateSticker className="h-auto w-[120px] origin-right -rotate-6" />
+        </div>
+      )}
       <button
         type="button"
         onPointerDown={handlePointerDown}
@@ -401,6 +416,7 @@ const StudyWorkspace: React.FC<StudyWorkspaceProps> = ({
                   width={250}
                   height={180}
                   onMove={setPosition}
+                  showUpdate={document.id === mirrorsDisagree.id}
                 >
                   <div className="flex h-[154px] flex-col p-4">
                     <h3 className="font-serif text-lg font-semibold leading-snug text-[#1a1510]">
