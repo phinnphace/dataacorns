@@ -6,12 +6,12 @@ export const HUB_MATERIALS_HASH = '#/research-hub/materials';
 const AUDITS = [
   {
     id: 'gwo-audit',
-    title: 'GWO-CTransNet Reproducibility Audit',
+    title: 'GWO Audit Corpus',
     paragraphs: [
-      'A CPU-only reproduction attempt of the GWO-CTransNet method reported by Hashi and colleagues. The audit examines the Sign MNIST benchmark, the reported search runtime, and the implementation choices left unspecified in the published method.',
+      'Research materials from the Grey Wolf Optimization (GWO) audit, including protocols, analysis code, results, and supporting evidence.',
     ],
     links: [
-      { label: 'Read the paper under audit', href: 'https://doi.org/10.1038/s41598-025-27390-2' },
+      { label: 'GWO-CTransNet source paper', href: 'https://doi.org/10.1038/s41598-025-27390-2' },
     ],
   },
 ];
