@@ -21,13 +21,14 @@ import { ABSTRACTS, type Abstract } from '../../content/abstracts';
 import { RESEARCH_NOTES, type ResearchNote } from '../../content/researchNotes';
 import { PAPERS, paperUrl } from '../../content/papers';
 import DoiShelf, { DOI_RECORD_COUNT } from './DoiShelf';
+import HubRecords, { HUB_AUDITS_HASH, HUB_MATERIALS_HASH } from './HubRecords';
 
 const FILTERS = ['All', 'SACNAS', 'ABRCMS', 'Papers'];
 const GITHUB_NOTES_URL = 'https://github.com/phinnphace/dataacorns/tree/main/content/notes';
 const GITHUB_NEW_NOTE_URL = 'https://github.com/phinnphace/dataacorns/new/main/content/notes';
 const opensPapersShelf = () => window.location.hash.slice(2).split('/')[1] === 'papers';
 const DOI_SHELF_HASH = '#/research-hub/dois';
-const opensDoiShelf = () => window.location.hash === DOI_SHELF_HASH;
+const getHubHash = () => window.location.hash;
 const subscribeToHash = (listener: () => void) => {
   window.addEventListener('hashchange', listener);
   return () => window.removeEventListener('hashchange', listener);
@@ -272,7 +273,11 @@ const ResearchHub: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [activeFilter, setActiveFilter] = useState(opensPapersShelf() ? 'Papers' : 'All');
   const [activeSection, setActiveSection] = useState<HubSection>(opensPapersShelf() ? 'abstracts' : 'all');
-  const showDoiShelf = useSyncExternalStore(subscribeToHash, opensDoiShelf);
+  const hash = useSyncExternalStore(subscribeToHash, getHubHash);
+  const showDoiShelf = hash === DOI_SHELF_HASH;
+  const showAudits = hash === HUB_AUDITS_HASH;
+  const showMaterials = hash === HUB_MATERIALS_HASH || hash.startsWith(`${HUB_MATERIALS_HASH}/`);
+  const showShelf = showDoiShelf || showAudits || showMaterials;
 
   const abstractPosts = useMemo(() => {
     const normalizedSearch = searchTerm.trim().toLowerCase();
@@ -307,11 +312,11 @@ const ResearchHub: React.FC = () => {
     ? []
     : PAPERS.filter(paper => paper.title.toLowerCase().includes(searchTerm.trim().toLowerCase()));
 
-  if (selectedNote && !showDoiShelf) {
+  if (selectedNote && !showShelf) {
     return <NoteArticle note={selectedNote} onBack={() => setSelectedNote(null)} />;
   }
 
-  if (selectedPost && !showDoiShelf) {
+  if (selectedPost && !showShelf) {
     return <ResearchArticle post={selectedPost} onBack={() => setSelectedPost(null)} />;
   }
 
@@ -321,7 +326,7 @@ const ResearchHub: React.FC = () => {
         <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
           <div className="mb-4 flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-amber-800">
             <BookOpen className="h-4 w-4" />
-            Notes, abstracts, and papers
+            Research writing and materials
           </div>
           <h1 className="font-serif text-5xl font-bold tracking-tight text-stone-950 sm:text-6xl">Research Hub</h1>
           <p className="mt-5 max-w-2xl font-serif text-xl leading-relaxed text-stone-600">
@@ -343,10 +348,10 @@ const ResearchHub: React.FC = () => {
               onClick={() => {
                 setActiveSection(section);
                 setActiveFilter('All');
-                if (showDoiShelf) window.location.hash = '/research-hub';
+                if (showShelf) window.location.hash = '/research-hub';
               }}
               className={`border-b-2 px-2.5 py-3 font-mono text-[11px] font-bold uppercase tracking-wide transition-colors sm:px-5 ${
-                !showDoiShelf && activeSection === section
+                !showShelf && activeSection === section
                   ? 'border-amber-700 text-stone-950'
                   : 'border-transparent text-stone-500 hover:border-stone-400 hover:text-stone-800'
               }`}
@@ -354,21 +359,30 @@ const ResearchHub: React.FC = () => {
               {label} <span className="ml-1 text-stone-400">{count}</span>
             </button>
           ))}
-          <a
-            href={DOI_SHELF_HASH}
-            aria-current={showDoiShelf ? 'page' : undefined}
-            className={`border-b-2 px-2.5 py-3 font-mono text-[11px] font-bold uppercase tracking-wide transition-colors sm:px-5 ${
-              showDoiShelf
-                ? 'border-amber-700 text-stone-950'
-                : 'border-transparent text-stone-500 hover:border-stone-400 hover:text-stone-800'
-            }`}
-          >
-            DOIs <span className="ml-1 text-stone-400">{DOI_RECORD_COUNT}</span>
-          </a>
+          {([
+            [DOI_SHELF_HASH, 'DOIs', showDoiShelf],
+            [HUB_AUDITS_HASH, 'Audits', showAudits],
+            [HUB_MATERIALS_HASH, 'Project materials', showMaterials],
+          ] as const).map(([href, label, current]) => (
+            <a
+              key={href}
+              href={href}
+              aria-current={current ? 'page' : undefined}
+              className={`border-b-2 px-2.5 py-3 font-mono text-[11px] font-bold uppercase tracking-wide transition-colors sm:px-5 ${
+                current
+                  ? 'border-amber-700 text-stone-950'
+                  : 'border-transparent text-stone-500 hover:border-stone-400 hover:text-stone-800'
+              }`}
+            >
+              {label} {href === DOI_SHELF_HASH && <span className="ml-1 text-stone-400">{DOI_RECORD_COUNT}</span>}
+            </a>
+          ))}
         </nav>
 
         {showDoiShelf && <DoiShelf />}
-        <div className={`mb-9 flex-col gap-4 border-b border-stone-300 pb-6 sm:flex-row sm:items-center sm:justify-between ${showDoiShelf ? 'hidden' : 'flex'}`}>
+        {showAudits && <HubRecords shelf="audits" />}
+        {showMaterials && <HubRecords shelf="materials" materialId={hash.split('/')[3]} />}
+        <div className={`mb-9 flex-col gap-4 border-b border-stone-300 pb-6 sm:flex-row sm:items-center sm:justify-between ${showShelf ? 'hidden' : 'flex'}`}>
           {activeSection !== 'notes' ? (
             <div className="flex flex-wrap gap-2">
               {FILTERS.map((filter) => (
@@ -411,7 +425,7 @@ const ResearchHub: React.FC = () => {
           </label>
         </div>
 
-        <div className={showDoiShelf ? 'hidden' : 'grid gap-5'}>
+        <div className={showShelf ? 'hidden' : 'grid gap-5'}>
           {notes.map((note, index) => (
             <article key={note.slug} className="group border border-stone-300 bg-[#fbfaf7] shadow-[0_4px_14px_rgba(57,45,29,0.06)] transition-all hover:-translate-y-0.5 hover:border-amber-700 hover:shadow-[0_8px_24px_rgba(57,45,29,0.1)]">
               <button
