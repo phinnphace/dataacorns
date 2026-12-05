@@ -11,6 +11,7 @@ const AUDITS = [
       'Research materials from the Grey Wolf Optimization (GWO) audit, including protocols, analysis code, results, and supporting evidence.',
     ],
     links: [
+      { label: 'Open the GWO audit corpus in Proton Drive', href: 'https://drive.proton.me/urls/1CHBHPHQP8#It2CbPhzGvpy' },
       { label: 'GWO-CTransNet source paper', href: 'https://doi.org/10.1038/s41598-025-27390-2' },
     ],
   },
