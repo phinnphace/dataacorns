@@ -1,4 +1,5 @@
 import { ECOVERSES, type Ecoverse } from '../../app/ecoverses';
+import { MINDING_THE_GAP } from '../../content/mindingTheGap';
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -316,19 +317,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                           </div>
                         </div>
 
-                        {/* Vision Blurb */}
                         <p className="text-xs text-stone-300 leading-relaxed font-sans">
-                          “Dataacorns comes from a poem considering acorns as oak trees in waiting… stories waiting to be told. We look closely, question prevailing assumptions, and check under the couch cushions where all the joins meet—where data disappears between systems and administrative seams.”
+                          {MINDING_THE_GAP.intro}
                         </p>
-
-                        <div className="bg-stone-900/90 p-2.5 rounded-lg border border-stone-800 text-[11px] text-stone-300 font-mono space-y-1">
-                          <div className="text-[#FFCC00] font-bold flex items-center gap-1.5">
-                            <Sparkles size={12} /> The Nesting Doll Framework:
-                          </div>
-                          <p className="text-[10px] text-stone-400 leading-normal">
-                            1. Surface Data → 2. Couch Cushions → 3. The Unseen Join
-                          </p>
-                        </div>
 
                         {/* Action Buttons */}
                         <div className="flex items-center gap-2 pt-1">
@@ -472,54 +463,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 </blockquote>
               </div>
 
-              <div className="prose prose-stone max-w-none text-xs sm:text-sm text-stone-800 leading-relaxed space-y-4">
-                <p className="first-letter:text-4xl first-letter:font-serif first-letter:font-bold first-letter:float-left first-letter:mr-2 first-letter:text-amber-700">
-                  Dataacorns comes from a poem I listened to where the author considers acorns as oak trees in waiting… stories waiting to be told. This is the best way I can articulate how I envision learning, research and data. A process of discovery that is closer to an interview where I am seeking the story to be told from the story.
-                </p>
-
-                <p>
-                  I look closely, and I step back, and I question my own assumptions, and I question the prevailing assumptions that drive the conditions of the story because inevitably I have found, doing so gets to the heart of the story.
-                </p>
-
-                <div className="bg-amber-500/10 border border-amber-500/30 p-4 rounded-xl font-serif text-stone-900 font-medium text-xs sm:text-sm my-6">
-                  “Often, we skim, summarize and compress and this is a massive disservice to all of us directly and indirectly.”
-                </div>
-
-                <p>
-                  Dataacorns check the cracks, and under the couch cushions, and where all of the joins meet and separate because where responsibility ends, no one watches and this is where a lot of important people get lost, data disappears, and stories change.
-                </p>
-              </div>
-
-              <div className="border-t border-stone-200 pt-6 space-y-4">
-                <h3 className="font-serif font-bold text-lg text-stone-900 flex items-center gap-2">
-                  <span>🪆</span> The Nesting Doll Method in Translational Research
-                </h3>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="bg-[#F7F4EC] p-4 rounded-xl border border-stone-200 space-y-1">
-                    <span className="font-mono text-[10px] font-bold text-amber-700 uppercase block">Layer 1</span>
-                    <h4 className="font-serif font-bold text-sm text-stone-900">The Outer Shell</h4>
-                    <p className="text-[11px] text-stone-600 leading-normal">
-                      The public publication, R package, or dashboard presented to the scientific community.
-                    </p>
-                  </div>
-
-                  <div className="bg-[#F7F4EC] p-4 rounded-xl border border-stone-200 space-y-1">
-                    <span className="font-mono text-[10px] font-bold text-amber-700 uppercase block">Layer 2</span>
-                    <h4 className="font-serif font-bold text-sm text-stone-900">Under the Couch Cushions</h4>
-                    <p className="text-[11px] text-stone-600 leading-normal">
-                      Auditing spatial allocation noise, MAUP perturbation, and forced survey assumptions.
-                    </p>
-                  </div>
-
-                  <div className="bg-[#F7F4EC] p-4 rounded-xl border border-stone-200 space-y-1">
-                    <span className="font-mono text-[10px] font-bold text-amber-700 uppercase block">Layer 3</span>
-                    <h4 className="font-serif font-bold text-sm text-stone-900">The Seams & Joins</h4>
-                    <p className="text-[11px] text-stone-600 leading-normal">
-                      Where responsibility ends and no one watches — protecting vulnerable populations from disappearing.
-                    </p>
-                  </div>
-                </div>
+              <div className="space-y-5 text-sm leading-relaxed text-stone-800 sm:text-base">
+                <p>{MINDING_THE_GAP.intro}</p>
+                <figure className="border-l-4 border-amber-600 bg-[#F7F4EC] p-5 sm:p-6">
+                  <figcaption className="mb-4 font-semibold">{MINDING_THE_GAP.credit}</figcaption>
+                  <blockquote className="space-y-4 font-serif">
+                    {MINDING_THE_GAP.excerpt.map((paragraph) => (
+                      <p key={paragraph}>{paragraph}</p>
+                    ))}
+                  </blockquote>
+                </figure>
               </div>
 
             </div>
